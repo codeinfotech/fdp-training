@@ -1,0 +1,88 @@
+{
+  "model": "DocTamper/DTD",
+  "release_tag": "doctamper-v1",
+  "date": "2026-07-15",
+  "checkpoint_file": "../best.pth",
+  "checkpoint_sha256": "fd715ac2a3c73d3528a6dceb05f05efecd3a566b54704105330313b4573b0211",
+  "source_run": "outputs/dtd_findit2/dtd_ablation_no_replay_q90",
+  "base_checkpoint": "dtd_sroie.pth (T-SROIE receipt-domain checkpoint)",
+  "architecture": {
+    "backbone": "DocTamper DTD: Swin RGB branch plus Frequency Perception Head over DCT coefficients and quantization table, with multi-view decoder",
+    "heads": [
+      "two-class pixel segmentation head; document score is aggregated from softmax class-1 heatmap",
+      "no separate document-level BCE head was added"
+    ],
+    "state_dict_format": "bare keys (no DataParallel module. prefix); 798 state tensors"
+  },
+  "preprocessing": {
+    "tile_size": 512,
+    "tile_overlap": 128,
+    "tile_stride": 384,
+    "tile_origin_alignment": "8-pixel JPEG grid",
+    "tile_blend": "gaussian",
+    "max_long_edge": null,
+    "rgb_normalize_mean": [0.485, 0.455, 0.406],
+    "rgb_normalize_std": [0.229, 0.224, 0.225],
+    "dct_source_jpeg": "original JPEG bytes via jpegio; never re-encoded",
+    "dct_clip_range": [0, 20],
+    "dct_dtype": "int64, abs(luma coefficient array), pixel-space H x W",
+    "quant_table_clip_range": [0, 63],
+    "quant_table_dtype": "int64, luma 8x8",
+    "png_input_handling": "grayscale JPEG re-encode at quality 95 inside the DTD wrapper; original bytes remain untouched",
+    "training_encode": "every crop is grayscale JPEG re-encoded at a random quality in [90, 100] before RGB/DCT extraction",
+    "deltas_from_fdp_training_kit_template": "This checkpoint uses the producer pipeline's deployed DTD contract: 512 tiles, stride 384, no 640-pixel long-edge cap, int64 DCT, and PNG-to-Q95. Adapter parity must be checked against these values before integration."
+  },
+  "score_contract": {
+    "primary": "maximum pixel softmax probability for class 1 over the stitched heatmap",
+    "secondary": "mean stitched heatmap score",
+    "calibration": "ranking signal only; selected validation operating threshold was 0.1"
+  },
+  "training_data": {
+    "corpus_sources": [
+      "FindIt2 train: 577 receipts (94 forged, 483 authentic)",
+      "FindIt2 weakly supervised real-receipt crops: 1084 positive and 2057 negative items",
+      "FindIt2 synthetic CPI/CPO/IMI crops: 4143 items",
+      "FindIt2 mined hard-negative crops: 300 items"
+    ],
+    "n_train_source_receipts": 577,
+    "n_train_items": 7584,
+    "n_val_files": 192,
+    "seed": 42,
+    "augmentations": [
+      "horizontal flip p=0.5",
+      "vertical flip p=0.5",
+      "random rot90 p=0.5",
+      "grayscale JPEG quality sampled uniformly from 90 through 100",
+      "screenshot-like transform on genuine negatives p=0.5"
+    ],
+    "train_manifest_sha256_file": "train_manifest.sha256",
+    "blocklist_checked": true,
+    "blocklist_check_command": "python training/kit/check_blocklist.py --dir datasets/findit2/train",
+    "blocklist_check_result": "Post-hoc delivery check on 2026-07-15: OK; all 1154 files in the FindIt2 train directory (577 images plus 577 annotations) were disjoint from 1081 locked-benchmark hashes. This does not claim the guard was run before the original training job."
+  },
+  "training_config": {
+    "epochs": 1,
+    "steps_per_epoch": 500,
+    "batch_size": 2,
+    "grad_accumulation_steps": 8,
+    "effective_batch_size": 16,
+    "crop_size": [512, 512],
+    "amp": true,
+    "optimizer": "AdamW",
+    "backbone_learning_rate": 0.0000025,
+    "head_learning_rate": 0.000025,
+    "weight_decay": 0.01,
+    "lr_schedule": "linear warmup for 10 optimizer steps, then cosine-like LambdaLR to 0.1 of peak",
+    "loss": "DiceLoss(multiclass) + SoftCrossEntropyLoss(smooth_factor=0.001)",
+    "hardware": "NVIDIA RTX 4060, 8 GB VRAM",
+    "config_file": "config.json"
+  },
+  "val_metrics_file": "val_metrics.json",
+  "known_limitations": [
+    "Validation uses one receipt dataset: FindIt2 PNG/born-digital text edits; other families, formats, and sources were not measured in this run.",
+    "The retained evaluation artifact did not include per-document DTD scores, so TPR@FPR10 cannot be recomputed without rerunning inference.",
+    "Benign screenshot gate false-positive rate was 0.40 on the 25-source transformed validation suite; re-save, scan, and photo were 0.0.",
+    "FindIt2 rectangle labels are weak localization labels, not pixel-perfect masks.",
+    "The delivery metrics predate the FDP training-kit script and are disclosed as standardized producer-pipeline metrics, not claimed as a kit-script run."
+  ]
+}

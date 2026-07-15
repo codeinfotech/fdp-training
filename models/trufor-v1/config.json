@@ -1,0 +1,19 @@
+{
+  "batch_size": 64,
+  "dataset": "/home/bhavya/Desktop/Care_Health/projects/document_forgery_detection/datasets/findit2",
+  "device": "auto",
+  "early_stop_patience": 0,
+  "epochs": 80,
+  "eval_split": null,
+  "init": "outputs/trufor_findit2/findit2_D_hardneg/best_localization_checkpoint.pth.tar",
+  "lr": 0.0001,
+  "no_amp": false,
+  "output_root": "/home/bhavya/Desktop/Care_Health/projects/document_forgery_detection/outputs/trufor_findit2",
+  "pos_weight": 0.0,
+  "run_name": "findit2_Dbase_newdetector",
+  "seed": 1234,
+  "tile_overlap": 256,
+  "tile_size": 512,
+  "trufor_src": "/home/bhavya/Desktop/Care_Health/projects/document_forgery_detection/external/TruFor/test_docker/src",
+  "weight_decay": 0.0001
+}

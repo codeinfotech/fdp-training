@@ -1,0 +1,77 @@
+{
+  "run_name": "dtd_ablation_no_replay_q90",
+  "output_root": "/home/bhavya/Desktop/Care_Health/projects/document_forgery_detection/outputs/dtd_findit2",
+  "dataset": "/home/bhavya/Desktop/Care_Health/projects/document_forgery_detection/datasets/findit2",
+  "manifest": "pretrained_models/dtd/dtd_dataset_manifest_ablation_no_replay.json",
+  "init": "/home/bhavya/Desktop/Care_Health/projects/document_forgery_detection/pretrained_models/dtd/checkpoints/dtd_sroie.pth",
+  "device": null,
+  "seed": 42,
+  "epochs": 1,
+  "steps_per_epoch": 500,
+  "batch_size": 2,
+  "grad_accum": 8,
+  "backbone_lr": 2.5e-06,
+  "head_lr": 2.5e-05,
+  "weight_decay": 0.01,
+  "lr_min_ratio": 0.1,
+  "warmup_steps": 10,
+  "no_amp": false,
+  "early_stop_patience": 0,
+  "jpeg_quality_min": 90,
+  "jpeg_quality_max": 100,
+  "screenshot_neg_prob": 0.5,
+  "tile_size": 512,
+  "tile_overlap": 128,
+  "top_k": 100,
+  "fp_page_area_threshold": 0.001,
+  "fp_page_area_threshold_gate": 0.005,
+  "threshold_min": 0.1,
+  "threshold_max": 0.9,
+  "threshold_step": 0.05,
+  "threshold_fp_area_ceiling": 0.05,
+  "threshold_gate_fp_ceiling": 0.1,
+  "gate_fp_ceiling": 0.1,
+  "screenshot_suite_sources": 12,
+  "eval_limit": 0,
+  "debug_receipt_limit": 0,
+  "regenerate_crops": false,
+  "crop_size": 512,
+  "positive_crops_per_box": 3,
+  "genuine_negative_crops_per_receipt": 4,
+  "forged_clean_negative_crops_per_receipt": 2,
+  "negative_min_ink_fraction": 0.05,
+  "forged_clean_margin_px": 8,
+  "negative_crop_attempts": 100,
+  "weak_label_ink_min_fraction": 0.05,
+  "weak_label_dilation_px": 4,
+  "weak_label_border_ignore_px": 7,
+  "diagnostics_count": 0,
+  "loss": "Dice(multiclass)+SoftCE(0.001)",
+  "sampler": {
+    "pos_pool": {
+      "findit2_real_forged": 1084,
+      "synthetic_crops": 4143,
+      "doctamper_replay": 20000
+    },
+    "neg_pool": {
+      "findit2_genuine": 2057,
+      "hard_negatives": 300
+    },
+    "pos_slice_probs": {
+      "doctamper_replay": 0.0,
+      "findit2_real_forged": 0.23076923076923075,
+      "synthetic_crops": 0.7692307692307692
+    },
+    "neg_slice_probs": {
+      "findit2_genuine": 0.7142857142857143,
+      "hard_negatives": 0.2857142857142857
+    }
+  },
+  "items_by_slice": {
+    "findit2_real_forged": 1084,
+    "findit2_genuine": 2057,
+    "synthetic_crops": 4143,
+    "hard_negatives": 300,
+    "doctamper_replay": 20000
+  }
+}

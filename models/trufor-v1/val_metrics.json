@@ -1,0 +1,46 @@
+{
+  "checkpoint_sha256": "d3f7127bf448ccd5aac628f959572d82c9a5c9c012d43bcae2053949b8ae440a",
+  "evaluation_dataset": "FindIt2 validation split",
+  "val_split_manifest": "60f4dd3a4f4ce5f7f0cae34658af0ca9e13b857b786fdbaa1ffd0b90e4edd37e",
+  "blocklist_checked": true,
+  "score_head": "max sigmoid(det) over 512-pixel tiles with stride 256",
+  "protocol_note": "AUC is the saved full-forward validation result from the producer pipeline. TPR@FPR10 was recomputed from detection_eval_val_per_receipt.csv using the exact threshold sweep in training/kit/eval_protocol.md. These are not locked-benchmark results.",
+  "overall": {
+    "auc": 0.7996950638460072,
+    "cached_feature_auc": 0.8073184676958262,
+    "tpr_at_fpr10": 0.45454545454545453,
+    "tpr_at_fpr10_threshold": 1.0,
+    "n_forged": 33,
+    "n_authentic": 159
+  },
+  "by_family": {
+    "text_edit": {"auc": 0.7996950638460072, "n_forged": 33},
+    "copy_move": {"auc": null, "n_forged": 0},
+    "splice": {"auc": null, "n_forged": 0},
+    "inpaint": {"auc": null, "n_forged": 0}
+  },
+  "by_format": {
+    "jpeg": {"auc": null, "n_forged": 0, "n_authentic": 0},
+    "png": {"auc": 0.7996950638460072, "n_forged": 33, "n_authentic": 159}
+  },
+  "by_source": {
+    "born_digital": {"auc": 0.7996950638460072, "n_forged": 33, "n_authentic": 159},
+    "scan": {"auc": null, "n_forged": 0, "n_authentic": 0},
+    "screenshot": {"auc": null, "n_forged": 0, "n_authentic": 0},
+    "photo": {"auc": null, "n_forged": 0, "n_authentic": 0}
+  },
+  "score_statistics": {
+    "forged_mean": 0.9488636363636364,
+    "forged_median": 0.9990234375,
+    "authentic_mean": 0.6671199637389033,
+    "authentic_median": 0.8671875,
+    "cached_vs_full_forward_max_absolute_difference": 0.0006013810634613037
+  },
+  "localization_head_reference_metrics": {
+    "peak_score_auc": 0.7936916333142748,
+    "mean_score_auc": 0.6878216123499142,
+    "peak_in_box_hit_rate": 0.5757575757575758,
+    "top_k_box_hit_rate": 0.6060606060606061,
+    "note": "These localization metrics are separate from the detection-head document AUC above."
+  }
+}

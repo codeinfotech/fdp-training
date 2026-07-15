@@ -1,0 +1,73 @@
+{
+  "model": "TruFor with FindIt2 localization adaptation and retrained detection head",
+  "release_tag": "trufor-v1",
+  "date": "2026-07-15",
+  "checkpoint_file": "../best_detection_checkpoint.pth.tar",
+  "checkpoint_sha256": "d3f7127bf448ccd5aac628f959572d82c9a5c9c012d43bcae2053949b8ae440a",
+  "source_run": "outputs/trufor_findit2/findit2_Dbase_newdetector",
+  "base_checkpoint": "outputs/trufor_findit2/findit2_D_hardneg/best_localization_checkpoint.pth.tar, itself adapted from the stock grip-unina TruFor checkpoint",
+  "architecture": {
+    "backbone": "TruFor RGB + NoisePrint++ CMX encoder-decoder with localization and confidence decoders",
+    "heads": [
+      "two-class pixel localization decoder",
+      "confidence decoder",
+      "document detection MLP: Linear(8,128) -> ReLU -> Dropout -> Linear(128,1) over pooled localization/confidence statistics"
+    ],
+    "fine_tuned_scope_final_stage": "detection.* only; four detection tensors changed and 948 non-detection tensors were verified bit-identical to the localization-init checkpoint",
+    "state_dict_format": "bare keys (no DataParallel module. prefix); 952 state tensors"
+  },
+  "preprocessing": {
+    "input": "PIL RGB converted to float32 CHW in [0,1]",
+    "normalization": "no ImageNet mean/std normalization in the producer inference path",
+    "tile_size": 512,
+    "tile_overlap": 256,
+    "tile_stride": 256,
+    "tile_padding": "white RGB padding to 512x512",
+    "max_long_edge": null,
+    "score_aggregation": "maximum over tile-level sigmoid(det) scores (multiple-instance learning)",
+    "deltas_from_fdp_adapter": "The delivered validation score uses max sigmoid(det). The FDP sprint contract states its existing TruForAdapter ignores det and uses localization contrast (p99 minus median). Adapter parity therefore requires an intentional scoring-path change or a separate re-evaluation with localization contrast; the reported AUC must not be compared as if those scores were identical."
+  },
+  "score_contract": {
+    "raw_tile_score": "sigmoid(det)",
+    "document_score": "max sigmoid(det) over 512-pixel tiles with stride 256",
+    "training_objective": "BCEWithLogitsLoss on max-over-tile image logit",
+    "calibration": "bounded ranking signal, not a calibrated probability"
+  },
+  "training_data": {
+    "corpus_sources": [
+      "FindIt2 train: 577 receipts (94 forged, 483 authentic) for detection-head training",
+      "upstream localization checkpoint trained on FindIt2 real weak-label crops, synthetic CPI/CPO/IMI crops, and mined hard negatives"
+    ],
+    "n_train_source_receipts": 577,
+    "n_val_files": 192,
+    "seed": 1234,
+    "augmentations_final_stage": [
+      "none beyond deterministic 512-pixel tiling and white padding; upstream localization training used geometric, JPEG, blur, brightness/contrast, noise, scale, and print/scan augmentation as recorded in config.json under upstream_localization_config"
+    ],
+    "train_manifest_sha256_file": "train_manifest.sha256",
+    "blocklist_checked": true,
+    "blocklist_check_command": "python training/kit/check_blocklist.py --dir datasets/findit2/train",
+    "blocklist_check_result": "Post-hoc delivery check on 2026-07-15: OK; all 1154 files in the FindIt2 train directory (577 images plus 577 annotations) were disjoint from 1081 locked-benchmark hashes. This does not claim the guard was run before the original training job."
+  },
+  "training_config": {
+    "epochs_requested": 80,
+    "best_epoch": 43,
+    "batch_size": 64,
+    "amp": true,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "positive_class_weight": 5.138297872340425,
+    "positive_class_weight_source": "automatic n_authentic/n_forged on the 577-image training split",
+    "loss": "image-level BCEWithLogitsLoss on the maximum tile logit",
+    "hardware": "NVIDIA RTX 4060, 8 GB VRAM",
+    "config_file": "config.json"
+  },
+  "val_metrics_file": "val_metrics.json",
+  "known_limitations": [
+    "Validation uses one receipt dataset: FindIt2 PNG/born-digital text edits; other families, formats, and sources were not measured in this final-stage run.",
+    "Reported document AUC uses max sigmoid(det), while the FDP adapter described in the sprint contract uses localization contrast; parity is not established until the receiving adapter adopts or explicitly evaluates this score.",
+    "Validation authentic scores remain high for some samples (median 0.8671875), so calibration and locked-benchmark A/B are mandatory before assigning fusion weight.",
+    "The delivery metrics predate the FDP training-kit script and are disclosed as producer-pipeline metrics, not claimed as a kit-script run."
+  ]
+}
