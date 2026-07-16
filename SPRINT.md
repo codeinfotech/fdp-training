@@ -109,6 +109,8 @@ firing** — the stratum a document-trained DocTamper should catch.
 
 ## Week 2 (Jul 16–22) — the train→integrate loop
 
+dtd is not working at all, both pretrained and finetuned versions do not work because training distribution (reciepts) was entirely different from insurance documents. planning to scrape dtd off. furthermore we are planning to scrape dl models and only use dl models to detect ai generated forgeries.
+
 ### Partner
 - [ ] DocTamper iterations — target real separation on FDP receipts,
       especially the born-digital PNG forged stratum. Checkpoint v1 by
